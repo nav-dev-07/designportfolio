@@ -19,14 +19,15 @@ export const facade = (night = false) =>
   world(
     new THREE.MeshLambertMaterial({ vertexColors: true }),
     {
-      vertexPars: 'attribute vec4 aWin; varying vec4 vWin;',
-      vertexMain: 'vWin=aWin;',
-      fragmentPars: /* glsl */ `varying vec4 vWin;
+      // The seed must be flat: interpolation error in it would give every pixel of a window its own lit/unlit roll.
+      vertexPars: 'attribute vec4 aWin; varying vec4 vWin; flat varying float vSeed;',
+      vertexMain: 'vWin=aWin; vSeed=aWin.w;',
+      fragmentPars: /* glsl */ `varying vec4 vWin; flat varying float vSeed;
         float archSdf(vec2 p,float a,float top,float bot){ return p.y>top? length(p-vec2(0.,top))-a : max(abs(p.x)-a,bot-p.y); }`,
       colour: /* glsl */ `
         ${night ? 'diffuseColor.rgb*=vec3(.15,.10,.46);' : 'diffuseColor.rgb*=mix(vec3(.62,.5,.86),vec3(1.05,1.,.97),smoothstep(-2.,26.,vWPos.y));'}
         if(vWin.z>.5){
-          vec2 cell=floor(vWin.xy), f=fract(vWin.xy)-.5; float h=hash12(cell+vWin.w*17.31);
+          vec2 cell=floor(vWin.xy), f=fract(vWin.xy)-.5; float h=hash12(cell+vSeed*17.31);
           bool arcade=vWin.z>1.5;
           float a=arcade?.34:.2, top=arcade?.06:.1, bot=arcade?-.6:-.26;
           float d=archSdf(f,a,top,bot), aa=max(fwidth(vWin.x),fwidth(vWin.y))*.8;

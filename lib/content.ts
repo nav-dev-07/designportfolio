@@ -1,0 +1,123 @@
+export const person = {
+  name: 'Navnisha',
+  intro:
+    "Hi! I'm Navnisha, a Computer Science student specializing in AI and Big Data. I'm passionate about AI-driven innovation, frontend development, and UI/UX design, with a love for creating visually engaging, interactive and user-friendly digital experiences.",
+  services:
+    'I create websites, graphic designs, typography, and visual content, exploring UI/UX design to craft engaging digital experiences with clarity, balance, creativity, and purpose.',
+  roles: ['Computer Scientist', 'UI/UX Designer', 'Graphic Designer', 'Video Editor', 'Typographer'],
+  traits: ['Creativity', 'Aesthetic', 'Passion', 'Analytical', 'Interest', 'Adaptive', 'Visually pleasing', 'User focused'],
+} as const;
+
+export const contact = {
+  workMail: 'navnisha2020@gmail.com',
+  uniMail: 'nsk381@uowmail.edu.au',
+  socials: [
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/navnisha-konath-a8b6a236b/' },
+    { label: 'Instagram', href: 'https://www.instagram.com/its.not.nav_19' },
+    { label: 'WhatsApp', href: 'https://wa.me/971582774616' },
+  ],
+} as const;
+
+export type Project = {
+  slug: string;
+  title: string;
+  description: string;
+  /** What the website is, shown in the project panel. */
+  about: string;
+  link: string;
+  image: string;
+  alt: string;
+};
+
+export const projects: readonly Project[] = [
+  {
+    slug: 'slow-coffee',
+    title: 'Slow Coffee',
+    description: 'Selected website and identity concepts',
+    about: 'A website for a coffee brand that believes in slowing down. A single roasted bean turns into a warm latte as the story unfolds, leading into three signature blends and simple brewing guides for pour-over, French press and espresso.',
+    link: 'https://slow-coffee.navnisha.tech',
+    image: '/work/slow-coffee.webp',
+    alt: 'Slow Coffee website featuring a roasted coffee bean and the headline Wake the Beans',
+  },
+  {
+    slug: 'nacre-perfume',
+    title: 'Nacré Perfume',
+    description: 'A fragrance inspired by sea, light, and skin',
+    about: 'A website for an eau de parfum, told like a walk from the sea to the skin. Visitors drift through the story underwater, then peel back seashells to uncover the top, heart and base notes of Nacré N° 01.',
+    link: 'https://perfume-nacre.navnisha.tech',
+    image: '/work/nacre.webp',
+    alt: 'Nacré Perfume website with a perfume bottle in a seashell underwater and the headline Some things stay with you',
+  },
+  {
+    slug: 'decode-game',
+    title: 'Decode Game',
+    description: 'An interactive digital mystery',
+    about: 'A puzzle game set inside a secret digital archive. Players intercept a signal, crack three layers of encryption and uncover a hidden message. It takes about five minutes, and every reset brings a fresh set of puzzles.',
+    link: 'https://decode-mystery.navnisha.tech',
+    image: '/work/decode.webp',
+    alt: 'Decode Game digital archive website with a glowing blue signal and the headline The truth is in the code',
+  },
+  {
+    slug: 'estaro',
+    title: 'Estaro',
+    description: 'Where every space becomes home',
+    about: 'A website for a real estate company that puts people before listings. It guides buyers and sellers from the first conversation to the keys in hand, with property search, agent support, mortgage help and market advice in one place.',
+    link: 'https://estaro-real-estate.navnisha.tech/',
+    image: '/work/estaro.webp',
+    alt: 'Estaro Real Estate website with a modern residence above the clouds and the headline Where every space becomes home',
+  },
+  {
+    slug: 'olive-lab',
+    title: 'Olive Lab',
+    description: 'Enterprise AI, robotics & deep-tech',
+    about: 'A website for a Dubai-based AI and deep-tech company. It presents their enterprise software, robotics and computer vision work, from a humanoid robotics platform to a smart pill dispenser, and shows how ideas go from prototype to production.',
+    link: 'https://olive-lab.navnisha.tech/',
+    image: '/work/olive-lab.webp',
+    alt: 'Olive Labs website featuring two robotic arms and the headline Enterprise AI, robotics & deep-tech',
+  },
+  {
+    slug: 'elevanta-ai',
+    title: 'Elevanta AI',
+    description: 'Elevate business. Automate intelligence.',
+    about: 'A website for a Dubai-based AI automation company. It lays out eight services, from WhatsApp and customer service automation to AI agents and document intelligence, and shows how each one fits into different industries.',
+    link: 'https://elevanta-ai.navnisha.tech/',
+    image: '/work/elevanta.webp',
+    alt: 'Elevanta AI website with a city skyline and the headline Elevate business. Automate intelligence.',
+  },
+];
+
+const designTitles: Record<number, string> = {
+  12: 'Focus', 13: 'Mind', 14: 'Dua', 15: 'Bloom', 16: 'Become who you decide to be', 17: 'Chill',
+  18: 'Chase your purpose', 19: 'The Weeknd', 20: 'Kanye West', 21: 'The NBHD', 22: 'Billie Eilish',
+  23: 'Halftone portrait', 24: 'Dream big, aim high', 25: 'Never give up', 26: 'Corvette', 27: 'McLaren',
+  28: 'Ariana Grande', 29: 'A sense of life', 30: 'They can’t stop the vision', 31: '1967', 32: 'Chroma',
+  33: 'Unmatched clarity', 34: 'Let it happen', 35: 'Two cars, after dark', 36: 'Porsche at sunset',
+  37: 'Neon alley', 38: 'Driven by dreams', 39: 'Duality', 40: 'Erling Haaland', 41: 'Since when?',
+  42: 'Stylish', 43: 'Make your move', 44: 'Love what you do', 45: 'Vibe', 46: 'Tokyo', 47: 'Signal is weak',
+  48: 'Hyderabad', 49: 'Chaos in cute form', 50: 'Wreck', 51: 'I’mma do my own thing', 52: 'Kendrick Lamar',
+  53: 'Smart', 54: 'The more you look', 55: 'The view from halfway down', 56: 'Diet Coke',
+};
+
+// Ordered by colour: pink, purple, blue, green, yellow, orange, red, white, black.
+const designOrder = [
+  49, 50, 54, 28, 56, 23, 38, 30, 32, 12, 18, 42, 47, 44, 45, 17, 19, 24, 26, 29, 39, 21, 37, 22, 52, 34, 41, 15, 48,
+  33, 25, 16, 36, 14, 40, 46, 51, 55, 27, 43, 31, 20, 13, 35, 53,
+];
+
+export type Design = { id: number; title: string; full: string; thumb: string };
+
+export const designs: readonly Design[] = designOrder.map((id) => ({
+  id,
+  title: designTitles[id],
+  full: `/designs/full/${id}.webp`,
+  thumb: `/designs/thumb/${id}.webp`,
+}));
+
+export const chapters = [
+  { id: 'top', label: 'Home' },
+  { id: 'about', label: 'About' },
+  { id: 'make', label: 'What I do' },
+  { id: 'designs', label: 'Designs' },
+  { id: 'work', label: 'Work' },
+  { id: 'contact', label: 'Contact' },
+] as const;

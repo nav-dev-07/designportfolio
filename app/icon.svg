@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 800 800">
+  <title>Navnisha</title>
+  <defs>
+    <linearGradient id="logo-gradient" x1="0" y1="500" x2="800" y2="300" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5968ff" />
+      <stop offset="1" stop-color="#e76bc1" />
+    </linearGradient>
+    <clipPath id="logo-circle">
+      <circle cx="400" cy="400" r="400" />
+    </clipPath>
+  </defs>
+  <circle cx="400" cy="400" r="400" fill="url(#logo-gradient)" />
+  <path
+    d="M231 181H292
+       C369 194 396 238 423 285L550 520
+       C543 434 535 371 484 317
+       C447 276 428 253 432 181H569V610H554
+       C554 574 539 558 493 546
+       C430 527 394 514 369 471L248 266
+       C255 380 272 437 317 484
+       C361 529 372 557 370 610H231Z"
+    fill="#fff"
+    clip-path="url(#logo-circle)"
+  />
+</svg>

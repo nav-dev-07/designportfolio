@@ -11,6 +11,10 @@ export const FRAMES = FRAME_PLAN;
 export const FRAME_SIZE = { w: 7.4, h: 4.1625, y: 3.75 };
 const SKYLIGHTS = [-25, -61, -97];
 const E = 0.36;
+const glsl = (n: number) => (Number.isInteger(n) ? n.toFixed(1) : n.toFixed(4));
+// Arched windows sit on the wall opposite each frame; the sun only comes in through the ones on the -x wall.
+const SUN_WINDOWS_GLSL = FRAMES.filter(({ side }) => side > 0).map(({ z }) => `sunArch(W,${glsl(z)},s2,L);`).join('');
+const CUT_WINDOWS_GLSL = FRAMES.map(({ z, side }) => `cutWindow(P,${glsl(z)},${glsl(-side)});`).join('');
 
 /** Wall position and yaw for a frame, flush with the undulating plaster. */
 export function framePose(i: number) {
@@ -26,14 +30,15 @@ const LIGHT_GLSL = /* glsl */ `
 const vec3 SUN=vec3(-.742,.598,.303);
 float bar(float x,float w,float s){ float f=abs(fract(x)-.5); return smoothstep(w,w+s,.5-f); }
 float archIn(vec2 p,float a,float top,float bot,float s){ float d=p.y>top?length(p-vec2(0.,top))-a:max(abs(p.x)-a,bot-p.y); return smoothstep(s,-s,d); }
+void sunArch(vec3 W,float zc,float s2,inout float L){ float m=archIn(vec2(W.z-zc,W.y),3.2,4.2,.5,s2);
+  m*=bar((W.z-zc)/1.6+.5,.05,s2*.9); L=max(L,m); }
 float sunlight(vec3 P){
   float L=0.;
   float t=(9.9-P.y)/SUN.y; vec3 Q=P+SUN*t; float s=.02+t*.008;
   for(int i=0;i<3;i++){ float zc=-25.-36.*float(i); vec2 q=vec2(Q.x/5.,(Q.z-zc)/9.); float m=smoothstep(1.+s*.6,1.-s*.6,length(q));
     m*=bar(Q.x/1.25+.5,.035,s*1.2)*bar((Q.z-zc)/2.25+.5,.02,s*.8); L=max(L,m); }
   float t2=(-10.2-P.x)/SUN.x; vec3 W=P+SUN*t2; float s2=.03+t2*.01;
-  if(t2>0.) for(int i=0;i<3;i++){ float zc=-34.-36.*float(i); float m=archIn(vec2(W.z-zc,W.y),3.2,4.2,.5,s2);
-    m*=bar((W.z-zc)/1.6+.5,.05,s2*.9); L=max(L,m); }
+  if(t2>0.){ ${SUN_WINDOWS_GLSL} }
   return L;
 }
 vec3 plaster(vec3 P,vec3 N,float H){
@@ -51,10 +56,11 @@ const surface = (floor = false) =>
     uniforms: { ...U },
     vertexShader: `varying vec3 vWPos,vN; void main(){ vWPos=(modelMatrix*vec4(position,1.)).xyz; vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*vec4(vWPos,1.); }`,
     fragmentShader: /* glsl */ `varying vec3 vWPos,vN; uniform float uHaze,uHazeFloor,uStars; ${NOISE_GLSL} ${SKY_GLSL} ${LIGHT_GLSL}
+      void cutWindow(vec3 P,float zc,float sd){ vec2 p=vec2(P.z-zc,P.y);
+        if(P.x*sd>0.){ float d=p.y>4.2?length(p-vec2(0.,4.2))-3.2:max(abs(p.x)-3.2,.5-p.y); if(d<0.) discard; } }
       void main(){ vec3 P=vWPos; ${floor ? '' : `
         for(int i=0;i<3;i++){ vec2 q=vec2(P.x/5.,(P.z+25.+36.*float(i))/9.); if(P.y>6.&&dot(q,q)<1.) discard; }
-        for(int i=0;i<6;i++){ float zc=-16.-18.*float(i); float sd=mod(float(i),2.)<.5?1.:-1.; vec2 p=vec2(P.z-zc,P.y);
-          if(P.x*sd>0.){ float d=p.y>4.2?length(p-vec2(0.,4.2))-3.2:max(abs(p.x)-3.2,.5-p.y); if(d<0.) discard; } }`}
+        ${CUT_WINDOWS_GLSL}`}
         vec3 N=normalize(vN); if(dot(N,cameraPosition-P)<0.) N=-N;
         vec3 c=plaster(P,N,9.8); c*=.965+.05*vnoise(P.zy*2.4+P.x);
         float sun=sunlight(P+N*.05)*max(dot(N,SUN),0.);
@@ -169,7 +175,7 @@ export function createGallery(resolution: number) {
     return pic;
   });
 
-  // A few quiet sculptures to give the hall scale.
+  // A few quiet sculptures to give the hall scale, in the gaps between frames.
   const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(1.05, 0.34, 220, 24, 1, 2), cream);
   knot.position.set(4.6, 3, -8); knot.rotation.set(0.3, 0.5, 0.2);
   const plinth = (x: number, z: number, h: number, r: number) => {
@@ -180,14 +186,14 @@ export function createGallery(resolution: number) {
   group.add(knot);
   [[1.5, coral], [1.05, PALETTE.apricot], [0.62, PALETTE.periwinkle]].forEach(([r, c], i) => {
     const arch = new THREE.Mesh(new THREE.TorusGeometry(r as number, 0.2, 14, 40, Math.PI), typeof c === 'string' ? lit(c) : (c as THREE.Material));
-    arch.position.set(-5.6, 0.85, -43 + i * 0.12);
+    arch.position.set(-5.6, 0.85, -48.2 + i * 0.12);
     arch.rotation.y = 0.5;
     group.add(arch);
   });
-  plinth(-5.6, -43, 0.85, 1.9);
+  plinth(-5.6, -48.2, 0.85, 1.9);
   const orb = new THREE.Mesh(new THREE.SphereGeometry(1.15, 40, 28), lav);
-  orb.position.set(5.4, 2.05, -79);
-  plinth(5.4, -79, 0.9, 1.25);
+  orb.position.set(5.4, 2.05, -86.7);
+  plinth(5.4, -86.7, 0.9, 1.25);
   group.add(orb);
 
   // Polished floor.

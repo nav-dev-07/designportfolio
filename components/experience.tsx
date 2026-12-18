@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Lenis from 'lenis';
 import { chapters, contact, designs, person, projects } from '@/lib/content';
-import { ABOUT_WINDOW, ARRIVE, DESIGNS_WINDOW, MAKE_WINDOW, WORK_STOPS } from '@/lib/world/route';
+import { ABOUT_WINDOW, ARRIVE, DESIGNS_WINDOW, MAKE_WINDOW, WORK_STOP_STEP, WORK_STOPS } from '@/lib/world/route';
 import type { World } from '@/lib/world/world';
 import FlightPath from './flight-path';
 import Lightbox from './lightbox';
@@ -151,7 +151,7 @@ export default function Experience() {
       const t = measure(), index = Math.min(LAST, Math.floor(t)), local = t - index;
       progressRef.current = t;
       world?.setProgress(t);
-      const atStop = index === WORK ? WORK_STOPS.findIndex((s) => Math.abs(local - s) < 0.054) : -1;
+      const atStop = index === WORK ? WORK_STOPS.findIndex((s) => Math.abs(local - s) < WORK_STOP_STEP * 0.36) : -1;
       // Only when something changed, and never ahead of the frame being drawn.
       if (index !== shown[0] || atStop !== shown[1]) {
         shown = [index, atStop];

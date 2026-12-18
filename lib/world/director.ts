@@ -1,7 +1,7 @@
 import { TOWER } from './city';
 import { FRAMES, FRAME_SIZE, halfWidth } from './gallery';
 import { LAGOON } from './lagoon';
-import { WORK_STOPS } from './route';
+import { WORK_STOP_STEP, WORK_STOPS } from './route';
 
 /** t, camera xyz, look-at xyz, subject shift x / y (fraction of the viewport, landscape / portrait). */
 type Key = [t: number, px: number, py: number, pz: number, lx: number, ly: number, lz: number, sx?: number, sy?: number];
@@ -74,7 +74,9 @@ export function skyRoute(portrait: boolean) {
     const shift = portrait ? 0 : -side * 0.03;
     keys.push([t - 0.03, cx, 3.3, z + dz + 0.7, wall, y, z + 0.15, shift, portrait ? 0.1 : 0]);
     keys.push([t + 0.03, cx + side * 0.25, 3.3, z + dz - 0.7, wall, y, z - 0.15, shift, portrait ? 0.1 : 0]);
-    if (i < FRAMES.length - 1) keys.push([t + 0.075, 0, 3.5, z - 6.5, 0, 4.1, z - 32, 0, 0]);
+    // Swing back to the middle of the hall two thirds of the way to the next frame.
+    const next = FRAMES[i + 1];
+    if (next) keys.push([t + WORK_STOP_STEP / 2, 0, 3.5, z + dz - 0.7 + 0.675 * (next.z - z + 1.4), 0, 4.1, z - 32, 0, 0]);
   });
   keys.push(
     [4.95, 0, 3.6, -114, 0, 4.4, -150, 0, 0],
@@ -93,6 +95,7 @@ export function skyRoute(portrait: boolean) {
 export const planeRoute = new Track([
   [0, 5.6, -1.9, 15], [0.35, 3.4, -0.4, 14], [0.7, 0.4, -0.6, 13], [1.05, 0, 0.2, 14], [1.3, -6.4, 2.6, 15], [1.66, -7, 2.9, 15],
   [1.9, 0.6, 0.2, 13], [2.2, 2.2, -0.7, 13], [2.5, -2.4, -0.5, 13], [2.8, 0.6, 0.6, 13], [3.1, -5.4, 1, 15], [3.5, -6.6, 3, 16], [3.88, -2, 3, 14],
-  [4.04, 0.8, 0.8, 9], [4.115, 4, 1.9, 9], [4.265, -4, 1.9, 9], [4.415, 4, 1.9, 9], [4.565, -4, 1.9, 9], [4.715, 4, 1.9, 9], [4.865, -4, 1.9, 9], [4.95, 0, 0.6, 10],
+  // In the gallery it crosses to the wall opposite each frame.
+  [4.04, 0.8, 0.8, 9], ...WORK_STOPS.map((s, i) => [4 + s, i % 2 ? -4 : 4, 1.9, 9]), [4.95, 0, 0.6, 10],
   [5.2, 1.6, 1.2, 13], [5.5, 0.5, 1.4, 16], [6, 0, 1, 16],
 ]);

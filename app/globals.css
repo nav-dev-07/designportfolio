@@ -42,7 +42,8 @@ button { cursor: pointer; }
 [data-chapter="about"] { height: 300svh; }
 [data-chapter="make"] { height: 340svh; }
 [data-chapter="designs"] { height: 520svh; }
-[data-chapter="work"] { height: 900svh; }
+/* About 150svh per project in the gallery. */
+[data-chapter="work"] { height: 1200svh; }
 [data-chapter="contact"] { height: 420svh; }
 
 .layer { position: fixed; inset: 0; height: 100svh; z-index: 10; padding: calc(var(--gutter) + 56px) var(--gutter) var(--gutter); display: flex; pointer-events: none;

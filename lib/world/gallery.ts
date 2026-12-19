@@ -237,5 +237,5 @@ export function createGallery(resolution: number) {
     clouds.visible = true;
   };
 
-  return { group, clouds, pictures, knot };
+  return { group, clouds, pictures, knot, floor };
 }

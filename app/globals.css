@@ -29,18 +29,30 @@ button { cursor: pointer; }
 .experience[data-tone="ink"] { --fg: var(--indigo); --bg: var(--cream); }
 .stage { position: fixed; inset: 0; width: 100%; height: 100lvh; display: block; }
 
-.curtain { position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; justify-items: center; gap: 18px; color: var(--indigo);
-  background: linear-gradient(#b79be0, #f6b3a6 58%, #ffd3a1); transition: opacity 0.9s ease, visibility 0s 0.9s; }
-.curtain span { font: 400 clamp(56px, 11vw, 132px) / 0.8 var(--display); text-transform: uppercase; letter-spacing: 0.02em; }
-.curtain i { width: 100%; height: 3px; background: rgb(59 23 117 / 0.2); overflow: hidden; }
-.curtain i::after { content: ""; display: block; height: 100%; width: 40%; background: var(--indigo); animation: load 1.3s var(--ease) infinite; }
+/* Stills of the film's first and last frames sit behind it. Shapes match the script in curtain.tsx. */
+.curtain { --shut: url(/intro/wide.webp); --open: url(/intro/wide-open.webp); position: fixed; inset: 0; height: 100lvh; z-index: 60; background: #b56a9e var(--shut) center / cover; transition: opacity 0.9s ease, visibility 0s 0.9s; }
+@media (max-aspect-ratio: 158/100) { .curtain { --shut: url(/intro/mid.webp); --open: url(/intro/mid-open.webp); } }
+@media (max-aspect-ratio: 85/100) { .curtain { --shut: url(/intro/tall.webp); --open: url(/intro/tall-open.webp); } }
+[data-opening="still"] .curtain { background-image: var(--open); }
+.curtain video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+[data-opening="still"] .curtain video { display: none; }
+/* Only turns up if the city is still not ready after the film. */
+.curtain i { position: absolute; left: 50%; bottom: 7lvh; width: min(160px, 36vw); height: 3px; translate: -50% 0; border-radius: 3px; background: rgb(255 241 222 / 0.28); overflow: hidden; animation: appear 0.5s 2.8s backwards; }
+[data-opening="still"] .curtain i { animation-delay: 0.6s; }
+@keyframes appear { from { opacity: 0; } }
+.curtain i::after { content: ""; display: block; height: 100%; width: 40%; border-radius: 3px; background: var(--cream); animation: load 1.3s var(--ease) infinite; }
 @keyframes load { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
 [data-ready="true"] .curtain { opacity: 0; visibility: hidden; pointer-events: none; }
+[data-intro="true"] .curtain { transition: opacity 0.22s linear, visibility 0s 0.22s; }
+/* The interface waits for the sunrise. */
+.bar, .flight { transition: opacity 0.8s ease; }
+[data-opening="play"] :is(.bar, .flight, .layer) { opacity: 0 !important; pointer-events: none; transition: none; }
 
 /* Chapters: tall blocks drive the camera, fixed layers carry the words. */
 [data-chapter="top"] { height: 250svh; }
 [data-chapter="about"] { height: 300svh; }
 [data-chapter="make"] { height: 340svh; }
+[data-chapter="skills"] { height: 500svh; }
 [data-chapter="designs"] { height: 520svh; }
 /* About 150svh per project in the gallery. */
 [data-chapter="work"] { height: 1200svh; }
@@ -128,6 +140,7 @@ html[data-plane], html[data-plane] * { cursor: none !important; }
 .about::before { background: linear-gradient(to left, rgb(40 16 92 / 0.86) 12%, rgb(40 16 92 / 0.62) 42%, transparent 68%); }
 .make::before { background: linear-gradient(to top, rgb(40 16 92 / 0.86), rgb(40 16 92 / 0.6) 30%, transparent 56%); }
 .designs::before { background: radial-gradient(74% 92% at 0% 100%, rgb(40 16 92 / 0.94) 34%, rgb(40 16 92 / 0.5) 62%, transparent 86%); }
+.skills::before { background: radial-gradient(46% 52% at 0% 100%, rgb(40 16 92 / 0.72) 20%, rgb(40 16 92 / 0.3) 58%, transparent 88%); }
 .contact::before { background: linear-gradient(to top, rgb(27 16 54 / 0.8), transparent 60%); }
 
 /* Hero ------------------------------------------------------------------- */
@@ -144,6 +157,19 @@ html[data-plane], html[data-plane] * { cursor: none !important; }
 .make { flex-direction: column; justify-content: flex-end; gap: 20px; }
 /* Wide enough for two even lines; phones wrap as they need to. */
 .make .statement { max-width: 46em; text-wrap: balance; }
+
+/* Skills ----------------------------------------------------------------- */
+.skills .caption h2 { font-size: clamp(72px, 10.6vw, 190px); }
+.skill-list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.skill-list dt { font: 400 34px / 1 var(--display); text-transform: uppercase; }
+.skill-list dd { font-weight: 600; line-height: 1.45; }
+/* Screens too small to hold all nine balloons at once let them drift by instead. Matches SMALLEST in balloons.ts. */
+@media not ((min-width: 870px) and (min-height: 490px)) {
+  [data-chapter="skills"] { height: 680svh; }
+  /* Banners pass behind the top bar here, so it gets a dusk of its own. */
+  .skills::before { background: linear-gradient(to bottom, rgb(40 16 92 / 0.94) 44px, transparent 128px), linear-gradient(to top, rgb(40 16 92 / 0.9) 8%, rgb(40 16 92 / 0.5) 20%, transparent 34%); }
+  .skills .caption h2 { font-size: clamp(52px, 15vh, 104px); }
+}
 
 /* Work ------------------------------------------------------------------- */
 .work[data-side="left"] { justify-content: flex-end; }
@@ -190,14 +216,40 @@ html[data-plane], html[data-plane] * { cursor: none !important; }
 .lightbox-bar p { margin-right: auto; }
 .lightbox-bar button { min-height: 40px; }
 
-/* All posters ------------------------------------------------------------ */
-.wall-page { min-height: 100svh; padding: var(--gutter); background: linear-gradient(#4a3a9e, #8e6ac4 420px, #7a4bb0 60%, #3b1775); }
-.wall-page header { display: grid; gap: 12px; padding-bottom: clamp(28px, 4vw, 56px); font-weight: 600; justify-items: start; }
-.wall-page header a { text-decoration: underline; text-underline-offset: 5px; padding: 6px 0; }
-.wall-page h1 { font: 400 clamp(72px, 15vw, 250px) / 0.8 var(--display); text-transform: uppercase; padding-top: 0.1em; }
-.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(44%, 230px), 1fr)); gap: clamp(10px, 1.4vw, 22px); }
+/* All posters: the street -------------------------------------------------- */
+.street { --fg: var(--cream); --bg: var(--night); position: relative; min-height: 100svh; background: linear-gradient(#4b2f95, #c86f9f 34%, #f59a86 52%, #7d4596 76%, #3b1775); background-attachment: fixed; }
+.street-stage { position: fixed; inset: 0; width: 100%; height: 100lvh; opacity: 0; }
+.street::before { content: ""; position: fixed; inset: auto 0 0; height: 36lvh; z-index: 1; pointer-events: none; background: linear-gradient(to top, rgb(36 14 84 / 0.72), rgb(40 16 92 / 0.4) 45%, transparent); }
+.street[data-state="ready"] .street-stage { opacity: 1; transition: opacity 0.9s ease; }
+/* 95svh of scrolling for each line, plus the screen itself. Matches PACE in poster-street.tsx. */
+.street-walk { height: calc(var(--lines) * 95svh + 100svh); }
+.street::after { content: ""; position: fixed; left: 50%; bottom: 7lvh; width: min(160px, 36vw); height: 3px; translate: -50% 0; border-radius: 3px; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, transparent, var(--cream), transparent) 0 0 / 40% 100% no-repeat rgb(255 241 222 / 0.28); animation: street-load 1.3s var(--ease) infinite; transition: opacity 0.3s; }
+.street[data-state="loading"]::after { opacity: 1; transition-delay: 0.5s; }
+@keyframes street-load { from { background-position: -70% 0; } to { background-position: 170% 0; } }
+.street-back { position: fixed; z-index: 20; left: var(--gutter); top: calc(var(--gutter) * 0.8); padding: 8px 0; font-weight: 700; font-size: 17px; text-decoration: underline; text-underline-offset: 7px; text-decoration-thickness: 2px; text-shadow: 0 1px 14px rgb(59 23 117 / 0.55); }
+.street h1 { position: fixed; z-index: 10; left: var(--gutter); bottom: calc(var(--gutter) * 0.28); font: 400 min(11.9vw, 20.6svh) / 0.8 var(--display); text-transform: uppercase; padding-top: 0.1em; pointer-events: none; transition: opacity 0.4s, transform 0.8s var(--ease); }
+.street-note { position: fixed; z-index: 10; right: calc(var(--gutter) + 24px); bottom: calc(var(--gutter) * 0.8); font-weight: 600; font-size: clamp(16px, 1.35vw, 21px); pointer-events: none; text-shadow: 0 1px 14px rgb(40 16 92 / 0.8); transition: opacity 0.4s; }
+.street:not([data-at="start"]) h1 { opacity: 0; transform: translateY(24%); }
+.street[data-at="end"] .street-note, .street[data-state="loading"] .street-note { opacity: 0; }
+.street-end { position: fixed; z-index: 10; left: var(--gutter); bottom: var(--gutter); display: grid; gap: 18px; justify-items: start; transition: opacity 0.5s, transform 0.8s var(--ease); }
+.street-end[inert] { opacity: 0; transform: translateY(18px); }
+.street-end p { font: 400 clamp(64px, 11vw, 190px) / 0.84 var(--display); text-transform: uppercase; padding-top: 0.08em; }
 .wall button { display: block; width: 100%; overflow: hidden; border-radius: 4px; }
 .wall img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; background: var(--lavender); transition: scale 0.8s var(--ease); }
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(44%, 230px), 1fr)); gap: clamp(10px, 1.4vw, 22px); }
+.street:not([data-state="flat"]) .wall { position: fixed; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* No WebGL: the posters as an ordinary grid. */
+.street[data-state="flat"] { padding: var(--gutter); }
+.street[data-state="flat"] :is(.street-back, h1) { position: static; opacity: 1; transform: none; }
+.street[data-state="flat"] h1 { margin-block: 12px clamp(28px, 4vw, 56px); }
+.street[data-state="flat"] :is(.street-stage, .street-walk, .street-note, .street-end) { display: none; }
+@media (max-width: 800px), (max-aspect-ratio: 85/100) {
+  .street h1 { font-size: min(20.6vw, 17svh); bottom: calc(var(--gutter) + 34px); white-space: nowrap; }
+  .street-note { left: var(--gutter); right: auto; bottom: var(--gutter); }
+  /* Posters hang behind the link here, so it gets a solid ground of its own. */
+  .street:not([data-state="flat"]) .street-back { left: calc(var(--gutter) - 6px); top: 14px; padding: 9px 16px; border-radius: 999px; background: var(--indigo); font-size: 15px; text-decoration: none; text-shadow: none; }
+}
 .flat-only { display: none; }
 
 /* No WebGL: the same words and images as an ordinary page. */
@@ -211,6 +263,8 @@ html[data-plane], html[data-plane] * { cursor: none !important; }
 [data-flat="true"] .flat-only { display: block; width: min(100%, 620px); height: auto; }
 [data-flat="true"] .layer::before { display: none; }
 [data-flat="true"] .word { opacity: 1; }
+[data-flat="true"] .skills .caption { width: 100%; }
+[data-flat="true"] .skill-list { position: static; width: 100%; height: auto; clip-path: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 28px; }
 
 @media (hover: hover) {
   .nav a:hover::after { transform: scaleX(1); }

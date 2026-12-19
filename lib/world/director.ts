@@ -1,7 +1,7 @@
 import { TOWER } from './city';
 import { FRAMES, FRAME_SIZE, halfWidth } from './gallery';
 import { LAGOON } from './lagoon';
-import { WORK_STOP_STEP, WORK_STOPS } from './route';
+import { DETOUR, WORK_STOP_STEP, WORK_STOPS } from './route';
 
 /** t, camera xyz, look-at xyz, subject shift x / y (fraction of the viewport, landscape / portrait). */
 type Key = [t: number, px: number, py: number, pz: number, lx: number, ly: number, lz: number, sx?: number, sy?: number];
@@ -36,6 +36,10 @@ class Track {
   }
 }
 
+/** Where the camera rests among the balloons: over the rooftops, with the sun low on the left. */
+export const SKILLS_STAGE = { eye: [-80, 61, -240] as const, look: [-78, 88, -335] as const };
+
+/** Timed by page progress, unlike the other routes, because it includes the skills detour. */
 export function cityRoute(portrait: boolean) {
   const p = portrait;
   const keys: Key[] = [
@@ -60,8 +64,19 @@ export function cityRoute(portrait: boolean) {
     const y = 9 + 100 * k ** 1.06, t = 3.04 + k * 0.84;
     keys.push([t, TOWER.x + Math.sin(a) * r, y, TOWER.z + Math.cos(a) * r, TOWER.x, y + 13 * (1 - k * 1.1), TOWER.z, p ? 0 : -0.13 * Math.min(1, k * 6), p ? 0.1 : 0]);
   }
+  for (const key of keys) if (key[0] >= DETOUR) key[0] += 1;
+  // Up off the street, a slow drift among the balloons, then one long glide down across the square to the foot of the tower.
+  const { eye: [ex, ey, ez], look: [lx, ly, lz] } = SKILLS_STAGE, d = DETOUR;
+  const detour: Key[] = [
+    [d, -2, 13, -244, -6, 36, -320],
+    [d + 0.13, -36, 44, -246, -62, 72, -328],
+    [d + 0.3, ex, ey, ez + 0.8, lx, ly, lz],
+    [d + 0.76, ex, ey + 0.2, ez - 0.8, lx, ly + 0.2, lz],
+    [d + 0.9, -46, 41, -286, -16, 50, TOWER.z],
+  ];
+  keys.splice(keys.findIndex((k) => k[0] > d), 0, ...detour);
   const last = keys[keys.length - 1];
-  keys.push([4.02, last[1] * 0.8, 136, TOWER.z + (last[3] - TOWER.z) * 0.8, 0, 150, TOWER.z - 10, 0, 0]);
+  keys.push([5.02, last[1] * 0.8, 136, TOWER.z + (last[3] - TOWER.z) * 0.8, 0, 150, TOWER.z - 10, 0, 0]);
   return new Track(fill(keys));
 }
 

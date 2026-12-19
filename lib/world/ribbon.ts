@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { TOWER } from './city';
 import { buildWord } from './letters';
-import { HAZE_APPLY, PALETTE, SKY_GLSL, U, clamp, smooth, world } from './shared';
+import { HAZE_APPLY, PALETTE, SKY_GLSL, U, clamp, world } from './shared';
 
 const CARD_W = 6.5, CARD_H = 8.125, STEP = 6.85, SEG = 8;
 export const RIBBON_R = 19.5;
@@ -84,12 +84,11 @@ export class Ribbon {
     this.cards[i].mesh.material.uniforms.map.value = texture;
   }
 
-  /** local: progress through the designs chapter. */
-  update(local: number, time: number, dt: number) {
+  /** local: progress through the designs chapter. unfurl: how much of the strip has been let out. */
+  update(local: number, unfurl: number, time: number, dt: number) {
     const n = this.cards.length;
     const flow = (local - 0.45) * 78 + time * 0.55;
     const span = n * STEP;
-    const unfurl = smooth(-0.32, 0.12, local);
     this.cards.forEach((card, i) => {
       card.hover += ((i === this.hovered ? 1 : 0) - card.hover) * (1 - Math.exp(-dt * 9));
       card.mesh.material.uniforms.uHover.value = card.hover;

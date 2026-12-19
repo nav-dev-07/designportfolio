@@ -17,7 +17,7 @@ export function createWater(resolution: number, width = 320, depth = 150, deepne
     },
     vertexShader: /* glsl */ `uniform mat4 textureMatrix; varying vec4 vUvP; varying vec3 vWPos;
       void main(){ vUvP=textureMatrix*vec4(position,1.); vWPos=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-    fragmentShader: /* glsl */ `uniform sampler2D tDiffuse; uniform float uTime,uHaze,uHazeFloor; varying vec4 vUvP; varying vec3 vWPos;
+    fragmentShader: /* glsl */ `uniform sampler2D tDiffuse; uniform float uTime,uHaze,uHazeFloor,uDusk; varying vec4 vUvP; varying vec3 vWPos;
       ${NOISE_GLSL} ${SKY_GLSL}
       float wave(vec2 p){ return vnoise(p*vec2(.22,.5)+vec2(uTime*.12,uTime*.32))*.6+vnoise(p*vec2(.7,1.5)-vec2(uTime*.2,-uTime*.4))*.28+vnoise(p*vec2(2.2,4.6)+uTime*.6)*.14; }
       void main(){
@@ -29,7 +29,7 @@ export function createWater(resolution: number, width = 320, depth = 150, deepne
         vec3 refl=texture2D(tDiffuse,uv).rgb;
         refl*=vec3(.86,.8,1.02); float fres=.2+.74*pow(1.-max(dot(-rd,n),0.),2.6);
         vec3 deep=mix(vec3(.06,.04,.34),vec3(.2,.13,.6),h);
-        deep*=float(${deepness.toFixed(2)}); vec3 c=mix(deep,refl,clamp(fres,0.,1.));
+        deep*=float(${deepness.toFixed(2)})*(1.-.72*uDusk); vec3 c=mix(deep,refl,clamp(fres,0.,1.));
         vec3 r=reflect(rd,n); float s=max(dot(r,uSunDir),0.);
         c+=uGlow*(pow(s,260.)*.9+pow(s,40.)*.1);
         gl_FragColor=vec4(c,1.);

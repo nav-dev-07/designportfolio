@@ -22,6 +22,10 @@ const sky = (s: Record<keyof SkyState, string>) =>
   Object.fromEntries(Object.entries(s).map(([k, v]) => [k, lin(v)])) as SkyState;
 
 export const SKIES = {
+  predawn: sky({
+    top: '#0d0724', midCool: '#20125a', midWarm: '#341a6e', lowCool: '#3c2478', lowWarm: '#5b3488',
+    glow: '#6a3f96', cloudLit: '#46307f', cloudDark: '#170d3e',
+  }),
   sunset: sky({
     top: '#33207f', midCool: '#8259c4', midWarm: '#f0684f', lowCool: '#ee8ba0', lowWarm: '#ffab5e',
     glow: '#ffb35c', cloudLit: '#ffb070', cloudDark: '#93509f',
@@ -73,6 +77,9 @@ export const U = {
   uStars: { value: 0 },
   uHaze: { value: 0.0042 },
   uHazeFloor: { value: 0.0 },
+  /** The opening only: how dark the city is, and how far from the water its windows have been lit. */
+  uDusk: { value: 0 },
+  uWave: { value: 0 },
 };
 
 const KEYS: [keyof SkyState, { value: THREE.Color }][] = [
@@ -110,7 +117,7 @@ vec3 skyBase(vec3 d){
 `;
 
 const HAZE_VERT = /* glsl */ `varying vec3 vWPos;`;
-const HAZE_FRAG = /* glsl */ `varying vec3 vWPos; uniform float uHaze,uHazeFloor;`;
+const HAZE_FRAG = /* glsl */ `varying vec3 vWPos; uniform float uHaze,uHazeFloor,uDusk,uWave;`;
 export const HAZE_APPLY = /* glsl */ `
   {
     vec3 ray=vWPos-cameraPosition; float dist=length(ray); vec3 rd=ray/dist;
@@ -125,7 +132,7 @@ export type Patch = {
   vertexPars?: string;
   vertexMain?: string;
   fragmentPars?: string;
-  /** Runs after vertex colours are applied; may edit diffuseColor and extraGlow. */
+  /** Runs after vertex colours are applied; may edit diffuseColor, extraGlow and nightGlow. */
   colour?: string;
   uniforms?: Record<string, THREE.IUniform>;
 };
@@ -148,8 +155,8 @@ export function world<T extends THREE.Material>(material: T, patch: Patch = {}, 
       );
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${HAZE_FRAG}\n${SKY_GLSL}\n${NOISE_GLSL}\n${patch.fragmentPars ?? ''}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\nvec3 extraGlow=vec3(0.);\n${patch.colour ?? ''}`)
-      .replace('#include <opaque_fragment>', `outgoingLight+=extraGlow;\n#include <opaque_fragment>\n${HAZE_APPLY}`);
+      .replace('#include <color_fragment>', `#include <color_fragment>\nvec3 extraGlow=vec3(0.),nightGlow=vec3(0.);\n${patch.colour ?? ''}`)
+      .replace('#include <opaque_fragment>', `outgoingLight=(outgoingLight+extraGlow)*mix(vec3(1.),vec3(.1,.075,.27),uDusk)+nightGlow*uDusk;\n#include <opaque_fragment>\n${HAZE_APPLY}`);
   };
   material.customProgramCacheKey = () => key;
   return material;

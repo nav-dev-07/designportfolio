@@ -10,7 +10,7 @@ const ROOF = ['#d9604f', '#b9558c', '#8e5fb8', '#e8805a'].map(C);
 const STONE = C('#f1c9c4');
 
 export const GROUND_Y = 1.2;
-export const TOWER = { x: 0, z: -300, top: 150 };
+export const TOWER = { x: 0, z: -370, top: 150 };
 export const WORDS = ['WEB DEV', 'GRAPHIC DESIGN', 'TYPOGRAPHY', 'VISUAL CONTENT', 'UI/UX'];
 export const WORD_Z = [-134, -160, -186, -212, -238];
 
@@ -39,6 +39,9 @@ export const facade = (night = false) =>
           diffuseColor.rgb=mix(diffuseColor.rgb,glass,m);
           float on=step(arcade?${night ? '.15:.38' : '.45:.8'},h);
           extraGlow+=${night ? 'vec3(1.,.40,.10)' : 'vec3(1.,.48,.16)'}*m*inner*on*(arcade?${night ? '1.:1.1' : '.5:.75'})*(1.-.5*(f.y+.5));
+          // At night the lamps go on from the water outwards, each a moment before or after its neighbours.
+          float away=length(vWPos.xz-vec2(0.,-18.)), woken=smoothstep(0.,5.,uWave-away-fract(h*7.3)*34.);
+          nightGlow+=vec3(1.,.5,.16)*1.25*m*inner*woken*step(.22,fract(h*13.7))*(1.-.45*(f.y+.5));
         }`,
     },
     night ? 'facade-night' : 'facade',
@@ -195,8 +198,11 @@ export function createCity(photo: THREE.Texture, portrait: boolean) {
   for (const side of [-1, 1]) {
     for (let z = -72; z > -116; z -= 15) building(m, R, side * (44 + R() * 4), z, 14, 13, 15 + R() * 10);
     minaret(m, R, side * 33, -113, 38, 2.6);
-    for (let z = -276; z > -350; z -= 17) building(m, R, side * (66 + R() * 6), z, 15, 14, 18 + R() * 16);
+    for (let z = TOWER.z + 24; z > TOWER.z - 50; z -= 17) building(m, R, side * (66 + R() * 6), z, 15, 14, 18 + R() * 16);
   }
+  // Lower houses line the long square between the street and the tower.
+  const Q = rng(43);
+  for (const side of [-1, 1]) for (let z = -254; z > TOWER.z + 34; z -= 16) building(m, Q, side * (52 + Q() * 8), z, 14, 13, 13 + Q() * 12);
   // Lagoon waterfront, then a hazy far skyline.
   for (const side of [-1, 1]) {
     for (let z = 34; z > -54; z -= 15 + R() * 3) building(m, R, side * (66 + (z + 50) * 0.16 + R() * 4), z, 14, 13.5, 12 + R() * 13);
@@ -219,7 +225,7 @@ export function createCity(photo: THREE.Texture, portrait: boolean) {
 
   // Lamps on both sides of the route.
   const lamps: [number, number][] = [];
-  for (let z = -76; z > -262; z -= 17) for (const s of [-1, 1]) lamps.push([s * (z < -118 ? 12.4 : 15), z]);
+  for (let z = -76; z > TOWER.z + 38; z -= 17) for (const s of [-1, 1]) lamps.push([s * (z < -118 ? 12.4 : 15), z]);
   lamps.push([-11.4, 50.5], [11.4, 50.5]);
   const iron = C('#4a2a78');
   for (const [x, z] of lamps) {
@@ -263,9 +269,9 @@ export function createCity(photo: THREE.Texture, portrait: boolean) {
   group.add(ground);
 
   const spots: [number, number, number][] = [];
-  for (let z = -124; z > -260; z -= 12.5) for (const s of [-1, 1]) spots.push([s * (11 + R() * 0.8), z - R() * 3, 0.82 + R() * 0.35]);
+  for (let z = -124; z > TOWER.z + 40; z -= 12.5) for (const s of [-1, 1]) spots.push([s * (11 + R() * 0.8), z - R() * 3, 0.82 + R() * 0.35]);
   for (let i = 0; i < 22; i++) { const s = i % 2 ? 1 : -1; spots.push([s * (19 + R() * 16), -70 - R() * 42, 1 + R() * 0.7]); }
-  for (let i = 0; i < 26; i++) { const a = R() * 6.28, r = 26 + R() * 14; spots.push([Math.cos(a) * r, -300 + Math.sin(a) * r, 1 + R() * 0.7]); }
+  for (let i = 0; i < 26; i++) { const a = R() * 6.28, r = 26 + R() * 14; spots.push([Math.cos(a) * r, TOWER.z + Math.sin(a) * r, 1 + R() * 0.7]); }
   for (const s of [-1, 1]) for (let z = 26; z > -50; z -= 9) spots.push([s * (54 + (z + 50) * 0.16), z, 0.9 + R() * 0.5]);
   group.add(scatterTrees(R, spots));
 

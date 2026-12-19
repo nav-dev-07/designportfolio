@@ -17,7 +17,7 @@ export const viewport: Viewport = { themeColor: '#4a3a9e' };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={`${bostone.variable} ${manrope.variable}`}>
+    <html lang="en" className={`${bostone.variable} ${manrope.variable}`} suppressHydrationWarning>
       <body>{children}<PlaneCursor /></body>
     </html>
   );

@@ -4,9 +4,10 @@ import { memo, startTransition, useCallback, useEffect, useMemo, useRef, useStat
 import Link from 'next/link';
 import Image from 'next/image';
 import Lenis from 'lenis';
-import { chapters, contact, designs, person, projects } from '@/lib/content';
-import { ABOUT_WINDOW, ARRIVE, DESIGNS_WINDOW, MAKE_WINDOW, WORK_STOP_STEP, WORK_STOPS } from '@/lib/world/route';
+import { chapters, contact, designs, person, projects, skills } from '@/lib/content';
+import { ABOUT_WINDOW, ARRIVE, DESIGNS_WINDOW, MAKE_WINDOW, SKILLS_WINDOW, WORK_STOP_STEP, WORK_STOPS } from '@/lib/world/route';
 import type { World } from '@/lib/world/world';
+import Curtain, { opening, openingOver, rememberOpening } from './curtain';
 import FlightPath from './flight-path';
 import Lightbox from './lightbox';
 import Minimap, { type MinimapHandle } from './minimap';
@@ -16,6 +17,7 @@ import SoundToggle from './sound-toggle';
 
 const LAST = chapters.length - 1;
 const WORK = chapters.findIndex((c) => c.id === 'work');
+const DESIGNS = WORK - 1;
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
 /** Words brighten one by one as --p (0 to 1) climbs. */
@@ -57,6 +59,7 @@ export default function Experience() {
   const designRef = useRef<number | null>(null);
   const [ready, setReady] = useState(false);
   const [flat, setFlat] = useState(false);
+  const [intro, setIntro] = useState(false);
   const [chapter, setChapter] = useState(0);
   const [stop, setStop] = useState(-1);
   const [menu, setMenu] = useState(false);
@@ -144,7 +147,18 @@ export default function Experience() {
     const lenis = reduced ? null : new Lenis({ lerp: 0.1, wheelMultiplier: 0.9, autoRaf: true });
     lenisRef.current = lenis;
 
-    const windows: [number, [number, number]][] = [[0, [0, 0.2]], [1, ABOUT_WINDOW], [2, MAKE_WINDOW], [3, DESIGNS_WINDOW], [LAST, [0.7, 1.01]]];
+    const opens = opening();
+    if (opens) window.scrollTo(0, 0);
+    const skip = () => world?.skipIntro();
+    const SKIPS = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const;
+    const endIntro = () => {
+      for (const type of SKIPS) window.removeEventListener(type, skip);
+      lenis?.start();
+      openingOver();
+      if (alive) setIntro(false);
+    };
+
+    const windows: [number, [number, number]][] = [[0, [0, 0.2]], [1, ABOUT_WINDOW], [2, MAKE_WINDOW], [3, SKILLS_WINDOW], [DESIGNS, DESIGNS_WINDOW], [LAST, [0.7, 1.01]]];
     let shown = [-1, -1];
     const last: string[] = [];
     const paint = () => {
@@ -166,7 +180,7 @@ export default function Experience() {
         el?.classList.toggle('is-on', on);
         el?.style.setProperty('--p', p);
       }
-      const tone = t > 3.93 && t < 4.94 ? 'ink' : 'cream';
+      const tone = t > WORK - 0.07 && t < WORK + 0.94 ? 'ink' : 'cream';
       if (root.dataset.tone !== tone) root.dataset.tone = tone;
       // The scene slides under a still pointer, so look again once it has come to rest.
       if (!pointer) return;
@@ -223,7 +237,18 @@ export default function Experience() {
         if (!alive) return;
         world = new Engine(canvas, {
           designs: designs.map((d) => d.thumb), projects: projects.map((p) => p.image), photo: '/me/navnisha-portrait.webp', reduced,
-          onReady: () => { if (alive) setReady(true); },
+          intro: opens,
+          onReady: () => {
+            if (!alive) return;
+            if (opens) {
+              rememberOpening();
+              lenis?.stop();
+              setIntro(true);
+              for (const type of SKIPS) window.addEventListener(type, skip, { passive: true });
+            }
+            setReady(true);
+          },
+          onIntroEnd: endIntro,
         });
         worldRef.current = world;
         if (process.env.NODE_ENV !== 'production') Object.assign(window, { __world: world });
@@ -239,6 +264,7 @@ export default function Experience() {
       } catch (error) {
         console.error('3D scene unavailable, showing the page without it.', error);
         if (!alive) return;
+        openingOver();
         lenis?.destroy();
         lenisRef.current = null;
         setFlat(true);
@@ -251,6 +277,7 @@ export default function Experience() {
       alive = false;
       cancelAnimationFrame(frame);
       growth.disconnect();
+      for (const type of SKIPS) window.removeEventListener(type, skip);
       window.clearTimeout(restTimer);
       setSceneView(false);
       window.removeEventListener('scroll', paint);
@@ -273,9 +300,9 @@ export default function Experience() {
   }, [menu]);
 
   return (
-    <div ref={rootRef} className="experience" data-ready={ready} data-flat={flat} data-tone="cream">
+    <div ref={rootRef} className="experience" data-ready={ready} data-flat={flat} data-intro={intro} data-tone="cream">
       <canvas ref={canvasRef} className="stage" aria-hidden="true" />
-      <div className="curtain" aria-hidden="true"><span>Navnisha</span><i /></div>
+      <Curtain />
 
       <header className="bar">
         <a className="mark" href="#top" onClick={(e) => { e.preventDefault(); history.replaceState(null, '', window.location.pathname); goTo(0, 0); }}>Navnisha</a>
@@ -310,6 +337,16 @@ export default function Experience() {
         <section id="make" data-chapter="make" aria-label="What I do">
           <div className="layer make">
             <p className="statement"><Reveal text={person.services} /></p>
+          </div>
+        </section>
+
+        <section id="skills" data-chapter="skills" aria-labelledby="skills-title">
+          <div className="layer skills">
+            <div className="caption"><h2 id="skills-title">Skills</h2></div>
+            {/* The balloons carry these words; this copy is for screen readers and browsers without 3D. */}
+            <dl className="skill-list">
+              {skills.map(({ title, items }) => <div key={title}><dt>{title}</dt><dd>{items.join(', ')}</dd></div>)}
+            </dl>
           </div>
         </section>
 

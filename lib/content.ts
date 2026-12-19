@@ -104,6 +104,18 @@ export const projects: readonly Project[] = [
   },
 ];
 
+export const skills: readonly { title: string; items: readonly string[] }[] = [
+  { title: 'Design', items: ['Figma', 'Photoshop', 'Affinity', 'Canva'] },
+  { title: 'Video', items: ['CapCut'] },
+  { title: 'Languages', items: ['Python', 'JavaScript', 'TypeScript', 'SQL', 'HTML', 'CSS', 'GLSL'] },
+  { title: 'Frontend', items: ['React', 'Next.js', 'Tailwind CSS', 'CSS Modules', 'shadcn/ui', 'Base UI'] },
+  { title: 'Animation', items: ['GSAP', 'Framer Motion', 'Lenis', 'Matter.js'] },
+  { title: '3D', items: ['Three.js', 'WebGL', 'OGL', 'HTML Canvas'] },
+  { title: 'Databases', items: ['MySQL', 'PostgreSQL', 'MongoDB'] },
+  { title: 'Gen AI', items: ['Prompt engineering', 'AI-assisted development', 'Claude Code'] },
+  { title: 'Tools', items: ['Git', 'npm', 'ESLint'] },
+];
+
 const designTitles: Record<number, string> = {
   12: 'Focus', 13: 'Mind', 14: 'Dua', 15: 'Bloom', 16: 'Become who you decide to be', 17: 'Chill',
   18: 'Chase your purpose', 19: 'The Weeknd', 20: 'Kanye West', 21: 'The NBHD', 22: 'Billie Eilish',
@@ -135,6 +147,7 @@ export const chapters = [
   { id: 'top', label: 'Home' },
   { id: 'about', label: 'About' },
   { id: 'make', label: 'What I do' },
+  { id: 'skills', label: 'Skills' },
   { id: 'designs', label: 'Designs' },
   { id: 'work', label: 'Work' },
   { id: 'contact', label: 'Contact' },

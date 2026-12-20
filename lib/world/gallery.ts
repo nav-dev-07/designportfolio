@@ -176,6 +176,8 @@ export function createGallery(resolution: number) {
   });
 
   // A few quiet sculptures to give the hall scale, in the gaps between frames.
+  const gap = (i: number) => (FRAMES[i].z + FRAMES[i + 1].z) / 2;
+  const archZ = gap(2), orbZ = gap(FRAMES.length - 3);
   const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(1.05, 0.34, 220, 24, 1, 2), cream);
   knot.position.set(4.6, 3, -8); knot.rotation.set(0.3, 0.5, 0.2);
   const plinth = (x: number, z: number, h: number, r: number) => {
@@ -186,14 +188,14 @@ export function createGallery(resolution: number) {
   group.add(knot);
   [[1.5, coral], [1.05, PALETTE.apricot], [0.62, PALETTE.periwinkle]].forEach(([r, c], i) => {
     const arch = new THREE.Mesh(new THREE.TorusGeometry(r as number, 0.2, 14, 40, Math.PI), typeof c === 'string' ? lit(c) : (c as THREE.Material));
-    arch.position.set(-5.6, 0.85, -48.2 + i * 0.12);
+    arch.position.set(-5.6, 0.85, archZ + i * 0.12);
     arch.rotation.y = 0.5;
     group.add(arch);
   });
-  plinth(-5.6, -48.2, 0.85, 1.9);
+  plinth(-5.6, archZ, 0.85, 1.9);
   const orb = new THREE.Mesh(new THREE.SphereGeometry(1.15, 40, 28), lav);
-  orb.position.set(5.4, 2.05, -86.7);
-  plinth(5.4, -86.7, 0.9, 1.25);
+  orb.position.set(5.4, 2.05, orbZ);
+  plinth(5.4, orbZ, 0.9, 1.25);
   group.add(orb);
 
   // Polished floor.

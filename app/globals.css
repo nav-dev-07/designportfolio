@@ -27,7 +27,7 @@ button { cursor: pointer; }
 /* Stage ------------------------------------------------------------------ */
 .experience { --fg: var(--cream); --bg: var(--night); color: var(--fg); transition: color 0.6s; }
 .experience[data-tone="ink"] { --fg: var(--indigo); --bg: var(--cream); }
-.stage { position: fixed; inset: 0; width: 100%; height: 100lvh; display: block; }
+.stage { position: fixed; inset: 0; width: 100%; height: 100lvh; min-height: 100%; display: block; }
 
 /* Stills of the film's first and last frames sit behind it. Shapes match the script in curtain.tsx. */
 .curtain { --shut: url(/intro/wide.webp); --open: url(/intro/wide-open.webp); position: fixed; inset: 0; height: 100lvh; z-index: 60; background: #b56a9e var(--shut) center / cover; transition: opacity 0.9s ease, visibility 0s 0.9s; }
@@ -55,10 +55,11 @@ button { cursor: pointer; }
 [data-chapter="skills"] { height: 500svh; }
 [data-chapter="designs"] { height: 520svh; }
 /* About 150svh per project in the gallery. */
-[data-chapter="work"] { height: 1200svh; }
+[data-chapter="work"] { height: 1500svh; }
 [data-chapter="contact"] { height: 420svh; }
 
-.layer { position: fixed; inset: 0; height: 100svh; z-index: 10; padding: calc(var(--gutter) + 56px) var(--gutter) var(--gutter); display: flex; pointer-events: none;
+/* Pinned to the edges of the visible screen, so they follow a phone's address bar as it comes and goes. */
+.layer { position: fixed; inset: 0; z-index: 10; padding: calc(var(--gutter) + 56px) var(--gutter) var(--gutter); display: flex; pointer-events: none;
   opacity: 0; transform: translateY(18px); transition: opacity 0.5s ease, transform 0.8s var(--ease); }
 .is-on > .layer, .layer.is-on { opacity: 1; transform: none; }
 .is-on > .layer :is(a, button), .layer.is-on :is(a, button) { pointer-events: auto; }
@@ -134,8 +135,14 @@ html[data-plane], html[data-plane] * { cursor: none !important; }
 .caption p { font-weight: 600; font-size: 17px; line-height: 1.45; max-width: 34ch; }
 .caption .button { margin-top: 8px; }
 
-/* Text sits on moving scenery, so each reading layer brings its own dusk. */
-.layer:not(.work)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+/* Text sits on moving scenery, so each reading layer brings its own dusk.
+   Phones only resize the layer once their address bar has finished sliding; the shadow carries the dusk's last colour over that strip meanwhile. */
+.layer:not(.work)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; box-shadow: 0 calc(100lvh - 100svh) var(--foot); }
+.hero { --foot: rgb(40 16 92 / 0.62); }
+.about, .skills { --foot: rgb(40 16 92 / 0.9); }
+.make { --foot: rgb(40 16 92 / 0.86); }
+.designs { --foot: rgb(40 16 92 / 0.95); }
+.contact { --foot: rgb(27 16 54 / 0.8); }
 .hero::before { background: linear-gradient(to top, rgb(40 16 92 / 0.62), transparent 24%); }
 .about::before { background: linear-gradient(to left, rgb(40 16 92 / 0.86) 12%, rgb(40 16 92 / 0.62) 42%, transparent 68%); }
 .make::before { background: linear-gradient(to top, rgb(40 16 92 / 0.86), rgb(40 16 92 / 0.6) 30%, transparent 56%); }

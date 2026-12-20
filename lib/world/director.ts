@@ -82,13 +82,14 @@ export function cityRoute(portrait: boolean) {
 
 export function skyRoute(portrait: boolean) {
   const keys: Key[] = [[3.96, 0, 3.6, 9, 0, 4, -22, 0, 0], [4.02, 0, 3.5, 5, 0, 3.8, -26, 0, 0]];
-  const { y } = FRAME_SIZE;
+  // The camera lingers at each frame for a fixed share of the distance between stops.
+  const { y } = FRAME_SIZE, linger = WORK_STOP_STEP * 0.28;
   FRAMES.forEach(({ z, side }, i) => {
     const t = 4 + WORK_STOPS[i], wall = side * (halfWidth(z) - 0.4);
     const cx = portrait ? -side * 5.6 : -side * 1.6, dz = portrait ? 3.4 : 5.4;
     const shift = portrait ? 0 : -side * 0.03;
-    keys.push([t - 0.03, cx, 3.3, z + dz + 0.7, wall, y, z + 0.15, shift, portrait ? 0.1 : 0]);
-    keys.push([t + 0.03, cx + side * 0.25, 3.3, z + dz - 0.7, wall, y, z - 0.15, shift, portrait ? 0.1 : 0]);
+    keys.push([t - linger, cx, 3.3, z + dz + 0.7, wall, y, z + 0.15, shift, portrait ? 0.1 : 0]);
+    keys.push([t + linger, cx + side * 0.25, 3.3, z + dz - 0.7, wall, y, z - 0.15, shift, portrait ? 0.1 : 0]);
     // Swing back to the middle of the hall two thirds of the way to the next frame.
     const next = FRAMES[i + 1];
     if (next) keys.push([t + WORK_STOP_STEP / 2, 0, 3.5, z + dz - 0.7 + 0.675 * (next.z - z + 1.4), 0, 4.1, z - 32, 0, 0]);

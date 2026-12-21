@@ -93,6 +93,16 @@ export const projects: readonly Project[] = [
     mockup: '/mockups/record-wall.webp',
   },
   {
+    slug: 'choco-monarch',
+    title: 'Choco Monarch',
+    description: 'A chocolate café you can stir',
+    about: 'A website for a Belgian chocolate café in Dubai and Sharjah. Visitors stir the name in a pool of molten chocolate, watch a waffle being poured and topped as they scroll, snap off a day of the week to see its offers, and spin a turntable of dishes to build their own list.',
+    link: 'https://chocomonarch.navnisha.tech/',
+    image: '/work/choco-monarch.webp',
+    alt: 'Choco Monarch website with the name in cream letters swirling in a pool of molten dark chocolate',
+    mockup: '/mockups/choco-monarch.webp',
+  },
+  {
     slug: 'olive-lab',
     title: 'Olive Lab',
     description: 'Enterprise AI, robotics & deep-tech',

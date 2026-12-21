@@ -96,7 +96,7 @@ export const projects: readonly Project[] = [
     slug: 'olive-lab',
     title: 'Olive Lab',
     description: 'Enterprise AI, robotics & deep-tech',
-    about: 'A website for a Dubai-based AI and deep-tech company. It presents their enterprise software, robotics and computer vision work, from a humanoid robotics platform to a smart pill dispenser, and shows how ideas go from prototype to production.',
+    about: 'A website for an AI and deep-tech company in Dubai. It covers their business software, robotics and computer vision work, from a humanoid robot platform to a smart pill dispenser, and shows how ideas go from prototype to production.',
     link: 'https://olive-lab.navnisha.tech/',
     image: '/work/olive-lab.webp',
     alt: 'Olive Labs website featuring two robotic arms and the headline Enterprise AI, robotics & deep-tech',

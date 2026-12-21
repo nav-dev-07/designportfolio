@@ -311,6 +311,8 @@ html[data-plane], html[data-plane] * { cursor: none !important; }
   .socials a { padding: 8px 0; }
   .minimap { width: 172px; }
   .panel { inset: auto 0 0; width: 100%; height: auto; max-height: 92svh; transform: translateY(102%); border-radius: 18px 18px 0 0; overflow: hidden; }
+  /* The grab bar: the sheet can be pulled down to close it. */
+  .panel::before { content: ""; position: absolute; z-index: 1; top: 9px; left: 50%; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: rgb(59 23 117 / 0.55); pointer-events: none; }
   .panel-body { --pad: var(--gutter); }
   .panel h2 { font-size: min(52px, 7svh); }
   .panel-foot { padding: 10px var(--gutter); }

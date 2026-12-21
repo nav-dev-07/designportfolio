@@ -4,6 +4,59 @@ import { memo, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { projects } from '@/lib/content';
 
+/** On phones the panel is a sheet that can be pulled down to close it. Returns a clean-up. */
+function dragToClose(panel: HTMLElement, close: () => void) {
+  let from: { x: number; y: number } | null = null, pulled = 0, began = 0;
+
+  const release = (closing: boolean) => {
+    from = null;
+    // Hand the sheet back to the stylesheet, which slides it home or away from wherever it was let go.
+    panel.style.transition = panel.style.transform = '';
+    if (closing) close();
+  };
+  const onStart = (e: TouchEvent) => {
+    if (from) release(false);
+    if (e.touches.length > 1 || !window.matchMedia('(max-width: 800px), (max-aspect-ratio: 85/100)').matches) return;
+    const { clientX: x, clientY: y } = e.touches[0];
+    from = { x, y };
+    pulled = 0;
+    began = e.timeStamp;
+  };
+  const onMove = (e: TouchEvent) => {
+    if (!from) return;
+    const { clientX: x, clientY: y } = e.touches[0], down = y - from.y;
+    if (!pulled) {
+      if (!down && x === from.x) return;
+      // Sideways, upwards, or text that is itself scrolled down: not a pull.
+      const body = panel.querySelector('.panel-body');
+      if (down <= Math.abs(x - from.x) || (body && body.scrollTop > 0) || !e.cancelable) { from = null; return; }
+    }
+    if (e.cancelable) e.preventDefault();
+    pulled = Math.max(0.01, down);
+    panel.style.transition = 'none';
+    panel.style.transform = `translateY(${pulled}px)`;
+  };
+  const onEnd = (e: TouchEvent) => {
+    if (!from || !pulled) { from = null; return; }
+    // A long pull closes it, and so does a quick flick.
+    const flicked = pulled > 24 && pulled / (e.timeStamp - began) > 0.3;
+    release(pulled > Math.min(130, panel.offsetHeight * 0.25) || flicked);
+  };
+  const onCancel = () => { if (from) release(false); };
+
+  panel.addEventListener('touchstart', onStart, { passive: true });
+  panel.addEventListener('touchmove', onMove, { passive: false });
+  panel.addEventListener('touchend', onEnd);
+  panel.addEventListener('touchcancel', onCancel);
+  return () => {
+    panel.removeEventListener('touchstart', onStart);
+    panel.removeEventListener('touchmove', onMove);
+    panel.removeEventListener('touchend', onEnd);
+    panel.removeEventListener('touchcancel', onCancel);
+    panel.style.transition = panel.style.transform = '';
+  };
+}
+
 /** `near` is the painting the visitor is standing at, so its mockup is loaded before they open it. */
 function ProjectPanel({ index, near, onChange }: { index: number | null; near: number; onChange: (index: number | null) => void }) {
   const ref = useRef<HTMLElement>(null);
@@ -18,6 +71,10 @@ function ProjectPanel({ index, near, onChange }: { index: number | null; near: n
   useEffect(() => {
     if (open) ref.current?.focus({ preventScroll: true });
   }, [open]);
+
+  useEffect(() => {
+    if (open && ref.current) return dragToClose(ref.current, () => onChange(null));
+  }, [open, onChange]);
 
   useEffect(() => {
     if (index === null) return;
@@ -43,7 +100,7 @@ function ProjectPanel({ index, near, onChange }: { index: number | null; near: n
         <button type="button" onClick={() => step(-1)}>Previous</button>
         <button type="button" onClick={() => step(1)}>Next</button>
         <a className="button solid" href={project.link} target="_blank" rel="noopener noreferrer">Visit the site</a>
-        {/* Clicking the scene or pressing Escape closes the panel; screen readers get a button for it. */}
+        {/* Clicking the scene, pulling the sheet down or pressing Escape closes the panel; screen readers get a button for it. */}
         <button type="button" className="sr-only" onClick={() => onChange(null)}>Close</button>
       </div>
     </aside>

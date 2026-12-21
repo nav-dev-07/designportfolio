@@ -8,7 +8,9 @@ export { halfWidth };
 export const HALL = HALL_PLAN;
 export const ceiling = (z: number) => 9.8 + 0.9 * Math.sin(z * 0.06 + 1);
 export const FRAMES = FRAME_PLAN;
-export const FRAME_SIZE = { w: 7.4, h: 4.1625, y: 3.75 };
+export const FRAME_SIZE = { w: 6.8, h: 3.825, y: 3.75 };
+/** Width of the frame around each picture, linen slip included. */
+const BORDER = 0.44;
 const SKYLIGHTS = [-25, -61, -97];
 const E = 0.36;
 const glsl = (n: number) => (Number.isInteger(n) ? n.toFixed(1) : n.toFixed(4));
@@ -19,7 +21,7 @@ const CUT_WINDOWS_GLSL = FRAMES.map(({ z, side }) => `cutWindow(P,${glsl(z)},${g
 /** Wall position and yaw for a frame, flush with the undulating plaster. */
 export function framePose(i: number) {
   const { z, side } = FRAMES[i];
-  const reach = FRAME_SIZE.w / 2 + 0.2, slope = (halfWidth(z + reach) - halfWidth(z - reach)) / (2 * reach);
+  const reach = FRAME_SIZE.w / 2 + BORDER, slope = (halfWidth(z + reach) - halfWidth(z - reach)) / (2 * reach);
   // Stand clear of the plaster wherever it bulges towards the room behind the frame.
   let x = Infinity;
   for (let d = -reach; d <= reach; d += reach / 8) x = Math.min(x, halfWidth(z + d) - slope * d);
@@ -72,6 +74,45 @@ const surface = (floor = false) =>
 
 function rimTube(points: THREE.Vector3[], r: number, mat: THREE.Material, closed = true) {
   return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, closed), points.length * 2, r, 8, closed), mat);
+}
+
+/** Wall surface at a given height: the vault leans into the room as it rises. */
+const wallAt = (y: number, z: number) => halfWidth(z) * Math.sqrt(1 - Math.min(0.98, (y / ceiling(z)) ** (1 / E)) ** 2) ** E;
+
+/** A picture frame swept from a cross-section, with mitred corners. Each step is [distance out from the picture, depth, colour of the face leading to it]. */
+function moulding(w: number, h: number, steps: [out: number, depth: number, color: string][]) {
+  const pos: number[] = [], col: number[] = [], c = new THREE.Color();
+  const corners = ([out, depth]: [number, number, string]) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => [x * (w / 2 + out), y * (h / 2 + out), depth]);
+  for (let i = 1; i < steps.length; i++) {
+    const inner = corners(steps[i - 1]), outer = corners(steps[i]);
+    c.set(steps[i][2]);
+    for (let k = 0; k < 4; k++) {
+      const n = (k + 1) % 4;
+      for (const p of [outer[k], outer[n], inner[n], outer[k], inner[n], inner[k]]) { pos.push(...p); col.push(c.r, c.g, c.b); }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/** The picture itself: a faint canvas weave, and the frame's shadow falling just inside its edges. */
+function canvasMaterial() {
+  const material = new THREE.MeshBasicMaterial({ color: '#d8c2e8' });
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vCanvas;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCanvas=uv;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vCanvas;')
+      .replace('#include <map_fragment>', /* glsl */ `#include <map_fragment>
+        { vec2 size=vec2(${glsl(FRAME_SIZE.w)},${glsl(FRAME_SIZE.h)}), p=vCanvas*size, thread=p*34.;
+          float weave=sin(thread.x*6.2832)*sin(thread.y*6.2832), seen=1.-smoothstep(.12,.4,max(fwidth(thread.x),fwidth(thread.y)));
+          float shade=.34*exp(-(size.y-p.y)*9.)+.16*exp(-min(p.x,size.x-p.x)*12.)+.06*exp(-p.y*14.);
+          diffuseColor.rgb*=(1.+.05*weave*seen)*(1.-shade); }`);
+  };
+  material.customProgramCacheKey = () => 'canvas';
+  return material;
 }
 
 export function createGallery(resolution: number) {
@@ -150,25 +191,44 @@ export function createGallery(resolution: number) {
     group.add(bench);
   });
 
-  // Framed work.
+  // The work, framed and hung like paintings: gilt moulding, linen slip, and a cord over a brass nail.
   const shadowTex = (() => {
     const c = document.createElement('canvas');
     c.width = c.height = 128;
     const g = c.getContext('2d')!;
     g.filter = 'blur(9px)';
-    g.fillStyle = 'rgba(70,30,110,.62)';
+    g.fillStyle = 'rgba(58,22,96,.8)';
     g.fillRect(20, 20, 88, 88);
     return new THREE.CanvasTexture(c);
   })();
+  const LEAN = 0.03;
+  const frame = moulding(FRAME_SIZE.w, FRAME_SIZE.h, [
+    [0, 0.06, ''], [0.02, 0.1, '#cdb79c'], [0.11, 0.12, '#f6e7cf'], [0.13, 0.15, '#b08a4c'], [0.16, 0.17, '#e3c078'],
+    [0.2, 0.15, '#9c7435'], [0.29, 0.2, '#bd9148'], [0.34, 0.28, '#cfa457'], [0.4, 0.28, '#ecca85'], [BORDER, 0.23, '#a87c38'], [BORDER, -0.04, '#765027'],
+  ]);
+  const gilt = world(new THREE.MeshLambertMaterial({ vertexColors: true }), { colour: 'extraGlow+=diffuseColor.rgb*.16;' }, 'gilt');
+  const cord = lit('#6b4a3a', 'plain', 0.04), brass = lit('#e2ab58');
+  const nailHead = new THREE.SphereGeometry(0.075, 16, 12);
   const pictures = FRAMES.map((_, i) => {
     const pose = framePose(i), holder = new THREE.Group(), { w, h } = FRAME_SIZE;
-    const back = new THREE.Mesh(new THREE.BoxGeometry(w + 0.28, h + 0.28, 0.2), indigo);
-    const pic = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: '#d8c2e8' }));
-    pic.position.z = 0.112;
+    const pic = new THREE.Mesh(new THREE.PlaneGeometry(w, h), canvasMaterial());
+    pic.position.z = 0.06;
     pic.userData.project = i;
+    // It leans a touch into the room, the way a picture on a cord does.
+    const painting = new THREE.Group();
+    painting.rotation.x = LEAN;
+    painting.add(new THREE.Mesh(frame, gilt), pic);
+    // The nail goes into the plaster above; both ends of the cord run down behind the frame.
+    const nailY = h / 2 + BORDER + 0.62, nail = new THREE.Vector3(0, nailY, Math.max(0.06, pose.x * Math.sign(pose.x) - wallAt(pose.y + nailY, pose.z) + 0.1));
+    for (const x of [-1.5, 1.5]) {
+      const from = new THREE.Vector3(x, h / 2 + BORDER - 0.08, 0.06).applyAxisAngle(new THREE.Vector3(1, 0, 0), LEAN);
+      holder.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(from, nail), 1, 0.018, 6), cord));
+    }
+    const pin = new THREE.Mesh(nailHead, brass);
+    pin.position.copy(nail);
     const shadow = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.5, h * 1.62), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
-    shadow.position.set(0.28, -0.42, -0.07);
-    holder.add(shadow, back, pic);
+    shadow.position.set(0.24, -0.4, -0.07);
+    holder.add(shadow, painting, pin);
     holder.position.set(pose.x, pose.y, pose.z);
     holder.rotation.y = pose.yaw;
     group.add(holder);

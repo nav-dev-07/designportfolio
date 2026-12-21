@@ -27,6 +27,8 @@ export type Project = {
   link: string;
   image: string;
   alt: string;
+  /** The site on a laptop and a phone, shown at the top of the project panel. */
+  mockup: string;
 };
 
 export const projects: readonly Project[] = [
@@ -38,6 +40,7 @@ export const projects: readonly Project[] = [
     link: 'https://estaro-real-estate.navnisha.tech/',
     image: '/work/estaro.webp',
     alt: 'Estaro Real Estate website with a modern residence above the clouds and the headline Where every space becomes home',
+    mockup: '/mockups/estaro.webp',
   },
   {
     slug: 'studentverse',
@@ -47,6 +50,7 @@ export const projects: readonly Project[] = [
     link: 'https://student-verse.navnisha.tech/',
     image: '/work/studentverse.webp',
     alt: 'StudentVerse website with a takeaway coffee cup covered in discount stickers and the headline Deals built for students',
+    mockup: '/mockups/studentverse.webp',
   },
   {
     slug: 'selene',
@@ -56,6 +60,7 @@ export const projects: readonly Project[] = [
     link: 'https://selene-outerspace.navnisha.tech/',
     image: '/work/selene.webp',
     alt: 'Selene website with an astronaut on the Moon watching the Earth rise and the headline Earthrise',
+    mockup: '/mockups/selene.webp',
   },
   {
     slug: 'nacre-perfume',
@@ -65,6 +70,7 @@ export const projects: readonly Project[] = [
     link: 'https://perfume-nacre.navnisha.tech',
     image: '/work/nacre.webp',
     alt: 'Nacré Perfume website with a perfume bottle in a seashell underwater and the headline Some things stay with you',
+    mockup: '/mockups/nacre.webp',
   },
   {
     slug: 'sugar-bloom',
@@ -74,6 +80,7 @@ export const projects: readonly Project[] = [
     link: 'https://sugar-bloom.navnisha.tech/',
     image: '/work/sugar-bloom.webp',
     alt: 'Sugar & Bloom website with a cutaway 3D model of a bakery, its ovens lit, and the headline The Bakery',
+    mockup: '/mockups/sugar-bloom.webp',
   },
   {
     slug: 'record-wall',
@@ -83,6 +90,7 @@ export const projects: readonly Project[] = [
     link: 'https://record-wall.navnisha.tech/',
     image: '/work/record-wall.webp',
     alt: 'Record Wall website with album covers on the wall of a white room above a shelf of colourful record spines',
+    mockup: '/mockups/record-wall.webp',
   },
   {
     slug: 'olive-lab',
@@ -92,6 +100,7 @@ export const projects: readonly Project[] = [
     link: 'https://olive-lab.navnisha.tech/',
     image: '/work/olive-lab.webp',
     alt: 'Olive Labs website featuring two robotic arms and the headline Enterprise AI, robotics & deep-tech',
+    mockup: '/mockups/olive-lab.webp',
   },
   {
     slug: 'slow-coffee',
@@ -101,6 +110,7 @@ export const projects: readonly Project[] = [
     link: 'https://slow-coffee.navnisha.tech',
     image: '/work/slow-coffee.webp',
     alt: 'Slow Coffee website featuring a roasted coffee bean and the headline Wake the Beans',
+    mockup: '/mockups/slow-coffee.webp',
   },
   {
     slug: 'elevanta-ai',
@@ -110,6 +120,7 @@ export const projects: readonly Project[] = [
     link: 'https://elevanta-ai.navnisha.tech/',
     image: '/work/elevanta.webp',
     alt: 'Elevanta AI website with a city skyline and the headline Elevate business. Automate intelligence.',
+    mockup: '/mockups/elevanta.webp',
   },
   {
     slug: 'decode-game',
@@ -119,6 +130,7 @@ export const projects: readonly Project[] = [
     link: 'https://decode-mystery.navnisha.tech',
     image: '/work/decode.webp',
     alt: 'Decode Game digital archive website with a glowing blue signal and the headline The truth is in the code',
+    mockup: '/mockups/decode.webp',
   },
 ];
 

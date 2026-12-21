@@ -345,11 +345,11 @@ export class World {
 
     this.focus += ((this.wantsFocus && !inCity ? 1 : 0) - this.focus) * (dt ? 1 - Math.exp(-dt * 3.6) : 0);
     if (this.focus > 0.001) {
-      const f = this.focus * this.focus * (3 - 2 * this.focus), pose = framePose(this.focused), dist = this.portrait ? 12 : 9.6;
+      const f = this.focus * this.focus * (3 - 2 * this.focus), pose = framePose(this.focused), dist = this.portrait ? 14.5 : 9.6;
       cam.position.lerp(new THREE.Vector3(pose.x + Math.sin(pose.yaw) * dist, 3.7, pose.z + Math.cos(pose.yaw) * dist), f);
       this.look.lerp(new THREE.Vector3(pose.x, pose.y, pose.z), f);
       sx = mix(sx, this.portrait ? 0 : 0.17, f);
-      sy = mix(sy, this.portrait ? 0.2 : 0, f);
+      sy = mix(sy, this.portrait ? 0.29 : 0, f);
     }
 
     const lift = 1 - this.intro;

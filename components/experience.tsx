@@ -395,7 +395,7 @@ export default function Experience() {
 
       <FlightPath stops={stops} label={chapters[chapter].label} hidden={project !== null} onSeek={seek} onJump={jumpTo} />
       <Minimap ref={mapRef} visible={chapter === WORK && !flat && project === null} active={stop} onPick={pickStop} />
-      <ProjectPanel index={project} onChange={openProject} />
+      <ProjectPanel index={project} near={stop} onChange={openProject} />
       <Lightbox index={design} onChange={openDesign} />
     </div>
   );

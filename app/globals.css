@@ -14,8 +14,10 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html { background: #f3b7a4; scrollbar-width: none; }
-html::-webkit-scrollbar { display: none; }
+/* No scrollbars anywhere; everything still scrolls. */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+html { background: #f3b7a4; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: clip; }
 body { font-family: var(--font-manrope), system-ui, sans-serif; color: var(--cream); -webkit-font-smoothing: antialiased; overflow-x: clip; }
@@ -196,14 +198,17 @@ html[data-plane], html[data-plane] * { cursor: none !important; }
 .panel { position: fixed; z-index: 50; inset: 0 0 0 auto; width: min(36vw, 520px); background: #fff6ec; color: var(--indigo); display: flex; flex-direction: column; outline: none; overscroll-behavior: contain;
   transform: translateX(102%); visibility: hidden; transition: transform 0.85s var(--ease), visibility 0s 0.85s; --fg: var(--indigo); --bg: var(--cream); }
 .panel[data-open="true"] { transform: none; visibility: visible; transition: transform 0.85s var(--ease); }
-.panel-body { flex: 1; overflow: auto; padding: clamp(28px, 3.4vw, 56px); display: grid; grid-template-rows: auto auto 1fr auto; justify-items: start; gap: 16px; animation: rise 0.7s var(--ease); }
+.panel-body { --pad: clamp(28px, 3.4vw, 56px); flex: 1; overflow: auto; padding: 0 var(--pad) clamp(16px, 3svh, 48px); display: grid; grid-template-rows: auto auto auto 1fr; justify-items: start; gap: clamp(8px, 1.7svh, 16px); animation: rise 0.7s var(--ease); }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
-.panel-body p { font-size: clamp(18px, 1.5vw, 22px); font-weight: 600; line-height: 1.4; }
-.panel-body .panel-about { align-self: center; font-size: clamp(16px, 1.25vw, 19px); font-weight: 500; line-height: 1.6; text-wrap: pretty; }
-.panel-body .button { margin-top: 12px; }
-.panel-foot { display: flex; gap: 26px; padding: 18px clamp(28px, 3.4vw, 56px); border-top: 1px solid rgb(59 23 117 / 0.16); font-weight: 700; font-size: 15px; }
+/* The title and tagline ease down on shorter screens, so a project fits without scrolling. */
+.panel h2 { font-size: min(clamp(52px, 6.4vw, 104px), 9svh); }
+/* Edge to edge across the top of the panel, past the padding. */
+.panel-mockup { width: calc(100% + 2 * var(--pad)); max-width: none; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: 0 calc(-1 * var(--pad)) clamp(4px, 1.3svh, 12px); background: rgb(59 23 117 / 0.08); }
+.panel-body p { font-size: clamp(18px, min(1.5vw, 2.6svh), 22px); font-weight: 600; line-height: 1.4; }
+.panel-body .panel-about { margin-top: clamp(6px, 1.4svh, 14px); align-self: start; justify-self: stretch; text-align: justify; font-size: 16px; font-weight: 500; line-height: clamp(21px, 3.5svh, 26px); hyphens: auto; hyphenate-limit-chars: 8 4 4; }
+.panel-foot { display: flex; align-items: center; gap: 26px; padding: clamp(10px, 1.8svh, 18px) clamp(28px, 3.4vw, 56px); border-top: 1px solid rgb(59 23 117 / 0.16); font-weight: 700; font-size: 15px; }
 .panel-foot button { min-height: 40px; }
-.panel-foot button:last-child { margin-left: auto; }
+.panel-foot .button { margin-left: auto; }
 
 /* Contact ---------------------------------------------------------------- */
 .contact { display: grid; grid-template-columns: 1.5fr 1fr auto; align-content: end; align-items: end; column-gap: clamp(32px, 6vw, 110px); }
@@ -305,11 +310,13 @@ html[data-plane], html[data-plane] * { cursor: none !important; }
   .socials { flex-direction: row; gap: 24px; }
   .socials a { padding: 8px 0; }
   .minimap { width: 172px; }
-  .panel { inset: auto 0 0; width: 100%; height: auto; max-height: 60svh; transform: translateY(102%); border-radius: 18px 18px 0 0; }
-  .panel-body { padding: 26px var(--gutter); gap: 12px; }
+  .panel { inset: auto 0 0; width: 100%; height: auto; max-height: 92svh; transform: translateY(102%); border-radius: 18px 18px 0 0; overflow: hidden; }
+  .panel-body { --pad: var(--gutter); }
+  .panel h2 { font-size: min(52px, 7svh); }
   .panel-foot { padding: 10px var(--gutter); }
 }
 
+@media (max-height: 612px) { .panel-body { padding-bottom: 6px; } }
 @media (max-height: 560px) {
   .statement { font-size: 17px; }
   .caption p { display: none; }

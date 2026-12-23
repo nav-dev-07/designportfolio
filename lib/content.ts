@@ -12,7 +12,7 @@ export const contact = {
   workMail: 'navnisha2020@gmail.com',
   uniMail: 'nsk381@uowmail.edu.au',
   socials: [
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/navnisha-konath-a8b6a236b/' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/navnisha-konath/' },
     { label: 'Instagram', href: 'https://www.instagram.com/its.not.nav_19' },
     { label: 'WhatsApp', href: 'https://wa.me/971582774616' },
   ],

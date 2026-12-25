@@ -113,6 +113,16 @@ export const projects: readonly Project[] = [
     mockup: '/mockups/olive-lab.webp',
   },
   {
+    slug: 'scanvas',
+    title: 'Scanvas',
+    description: 'Turn your QR code into art',
+    about: 'A gallery and studio for QR codes that hide a picture and still scan. Visitors spin through a spiral of illustrated codes, then make their own: drop in an image, drag and zoom it right on the code, mark the part that matters most and download it, all without leaving the browser.',
+    link: 'https://scanvas.navnisha.tech/',
+    image: '/work/scanvas.webp',
+    alt: 'Scanvas website with a spiral of illustrated QR codes around the headline Turn your QR code into art',
+    mockup: '/mockups/scanvas.webp',
+  },
+  {
     slug: 'slow-coffee',
     title: 'Slow Coffee',
     description: 'Selected website and identity concepts',

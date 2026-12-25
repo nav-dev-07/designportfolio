@@ -57,7 +57,7 @@ button { cursor: pointer; }
 [data-chapter="skills"] { height: 500svh; }
 [data-chapter="designs"] { height: 520svh; }
 /* About 150svh per project in the gallery. */
-[data-chapter="work"] { height: 1650svh; }
+[data-chapter="work"] { height: 1800svh; }
 [data-chapter="contact"] { height: 420svh; }
 
 /* Pinned to the edges of the visible screen, so they follow a phone's address bar as it comes and goes. */
